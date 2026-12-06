@@ -3,7 +3,8 @@ import { getCountryNomadProfile } from '../data/countryNomadProfiles';
 import { getCountryPhotoConfig } from '../components/CountryThumbnail';
 
 export type VideoOrientation = 'vertical' | 'horizontal';
-export type VideoDurationSec = 15 | 30;
+export type VideoDurationMode = 15 | 30 | 'full';
+export type VideoDurationSec = number;
 
 export type VideoSceneId =
   | 'hook'
@@ -40,6 +41,7 @@ export interface ComparisonEntry {
 export interface PromoVideoBlueprint {
   country: Country;
   comparisonCountry: Country | null;
+  durationMode: VideoDurationMode;
   durationSec: VideoDurationSec;
   photoUrl: string;
   landmarkLabel: string;
@@ -218,22 +220,59 @@ export function rebalanceSceneTimingsByText(
   });
 }
 
+/**
+ * Computes untrimmed scene timings where each scene's duration matches its natural spoken text length
+ * at the given speechRate (default 1.0x) plus comfortable breathing room, without forcing a 15s/30s cap.
+ */
+export function rebalanceSceneTimingsForFull1x(
+  scenes: VideoSceneSpec[],
+  speechRate = 1.0
+): { scenes: VideoSceneSpec[]; totalDurationSec: number } {
+  if (scenes.length === 0) return { scenes, totalDurationSec: 0 };
+  const safeRate = Math.max(0.5, Math.min(2.5, speechRate || 1.0));
+  const baseWordsPerSec = 2.25 * safeRate;
+
+  let cursor = 0;
+  const updated = scenes.map((scene, idx) => {
+    const words = Math.max(4, countEffectiveSpokenWords(scene.text));
+    const isLast = idx === scenes.length - 1;
+    const rawSec = words / baseWordsPerSec + (isLast ? 0.85 : 0.45);
+    const dur = Number(Math.max(2.6, rawSec).toFixed(1));
+    const start = Number(cursor.toFixed(1));
+    cursor = Number((cursor + dur).toFixed(1));
+    return {
+      ...scene,
+      label: `Scene ${idx + 1} · ${scene.shortTitle} (${start.toFixed(1)}–${cursor.toFixed(1)}s)`,
+      startSec: start,
+      durationSec: dur,
+    };
+  });
+
+  return {
+    scenes: updated,
+    totalDurationSec: Number(cursor.toFixed(1)),
+  };
+}
+
 // ============================================================================
-// DYNAMIC 15s AND 30s VIDEO BLUEPRINT & VOICEOVER SCRIPT BUILDER
+// DYNAMIC 15s, 30s, AND FULL 1X TEXT-MATCHED VIDEO BLUEPRINT BUILDER
 // ============================================================================
 
 export function buildPromoVideoBlueprint(
   country: Country,
   allCountries: Country[],
-  durationSec: VideoDurationSec,
+  durationMode: VideoDurationMode,
   comparisonCountryId?: string | null
 ): PromoVideoBlueprint {
   const photoCfg = getCountryPhotoConfig(country.id, country.imageUrl);
   const nomad = getCountryNomadProfile(country);
 
-  const comparisonCountry =
-    comparisonCountryId && comparisonCountryId !== 'auto' && comparisonCountryId !== country.id
-      ? allCountries.find(c => c.id === comparisonCountryId) || pickAutoComparisonCountry(country, allCountries)
+  const isBlankComparison =
+    !comparisonCountryId || comparisonCountryId === 'none' || comparisonCountryId.trim() === '';
+  const comparisonCountry = isBlankComparison
+    ? null
+    : comparisonCountryId !== 'auto' && comparisonCountryId !== country.id
+      ? allCountries.find(c => c.id === comparisonCountryId) || null
       : pickAutoComparisonCountry(country, allCountries);
 
   const singleUSD = country.costOfLiving.monthlyBudgetSingleUSD;
@@ -305,7 +344,7 @@ export function buildPromoVideoBlueprint(
 
   let scenes: VideoSceneSpec[];
 
-  if (durationSec === 15) {
+  if (durationMode === 15) {
     // Tight 15-second Reels/Shorts Blitz (4 scenes: 3.2s + 4.4s + 4.2s + 3.2s = 15.0s)
     scenes = [
       {
@@ -342,7 +381,7 @@ export function buildPromoVideoBlueprint(
       },
     ];
   } else {
-    // Full 30-second Deep-Dive Dossier (6 scenes: 4.2 + 5.8 + 5.2 + 5.8 + 5.2 + 3.8 = 30.0s)
+    // Full 6-scene Deep-Dive Dossier (used for both 30s and Full 1x Text-Matched mode)
     scenes = [
       {
         id: 'hook',
@@ -395,10 +434,18 @@ export function buildPromoVideoBlueprint(
     ];
   }
 
+  let resolvedDurationSec: number = durationMode === 15 ? 15 : 30;
+  if (durationMode === 'full') {
+    const full1x = rebalanceSceneTimingsForFull1x(scenes, 1.0);
+    scenes = full1x.scenes;
+    resolvedDurationSec = full1x.totalDurationSec;
+  }
+
   return {
     country,
     comparisonCountry,
-    durationSec,
+    durationMode,
+    durationSec: resolvedDurationSec,
     photoUrl: photoCfg.photoUrl,
     landmarkLabel: photoCfg.landmarkLabel,
     nomadBurnUSD: nomad.monthlyNomadBurnUSD,
@@ -987,7 +1034,7 @@ function drawTopChrome(
   );
 
   // Right: Country & Duration Pill (Light Indigo/Teal Accent)
-  const badgeLabel = `${blueprint.country.flag}  ${blueprint.country.name.toUpperCase()} · ${blueprint.durationSec}S REPORT`;
+  const badgeLabel = `${blueprint.country.flag}  ${blueprint.country.name.toUpperCase()} · ${Math.round(blueprint.durationSec)}S REPORT`;
   ctx.font = `800 ${isVertical ? 19 : 17}px ${fonts.display}`;
   const textW = ctx.measureText(badgeLabel).width;
   const rightW = Math.min(w - padX * 2 - brandW - 20, textW + 42);

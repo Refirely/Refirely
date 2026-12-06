@@ -6,11 +6,14 @@ import {
   computeRecommendedSpeechRate,
   estimateSpeechDurationSec,
   loadCanvasSafeImage,
+  pickAutoComparisonCountry,
   pickBestVideoMimeType,
   rebalanceSceneTimingsByText,
+  rebalanceSceneTimingsForFull1x,
   renderPromoVideoFrame,
   scheduleFintechAmbientTrack,
   VIDEO_DIMENSIONS,
+  VideoDurationMode,
   VideoDurationSec,
   VideoOrientation,
   VideoSceneSpec,
@@ -56,8 +59,8 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
   onSelectCountryId,
   onShowToast,
 }) => {
-  const [comparisonCountryId, setComparisonCountryId] = useState<string>('auto');
-  const [durationSec, setDurationSec] = useState<VideoDurationSec>(15);
+  const [comparisonCountryId, setComparisonCountryId] = useState<string>('');
+  const [durationMode, setDurationMode] = useState<VideoDurationMode>(15);
   const [orientation, setOrientation] = useState<VideoOrientation>('vertical');
   const [includeAmbientMusic, setIncludeAmbientMusic] = useState<boolean>(true);
   const [speechRate, setSpeechRate] = useState<number>(1.3);
@@ -80,9 +83,14 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
     [countries, selectedCountryId]
   );
 
+  const autoPeerCountry = useMemo(
+    () => pickAutoComparisonCountry(selectedCountry, countries),
+    [selectedCountry, countries]
+  );
+
   const baseBlueprint = useMemo(
-    () => buildPromoVideoBlueprint(selectedCountry, countries, durationSec, comparisonCountryId),
-    [selectedCountry, countries, durationSec, comparisonCountryId]
+    () => buildPromoVideoBlueprint(selectedCountry, countries, durationMode, comparisonCountryId),
+    [selectedCountry, countries, durationMode, comparisonCountryId]
   );
 
   // Editable per-scene narration scripts
@@ -109,14 +117,47 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
   const cancelledRef = useRef<boolean>(false);
   const customAudioInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Reset script overrides when country, comparison country, or duration changes
+  // Dynamically rebalance scene durations proportionally to each scene's spoken word count,
+  // or match full untrimmed text duration at 1.0x when durationMode === 'full'
+  const { effectiveScenes, durationSec } = useMemo(() => {
+    const withCustomText = baseBlueprint.scenes.map(scene => ({
+      ...scene,
+      text: customSceneTexts[scene.id] ?? scene.text,
+    }));
+    if (durationMode === 'full') {
+      const fullPlan = rebalanceSceneTimingsForFull1x(withCustomText, speechRate);
+      return {
+        effectiveScenes: fullPlan.scenes,
+        durationSec: fullPlan.totalDurationSec,
+      };
+    }
+    return {
+      effectiveScenes: rebalanceSceneTimingsByText(withCustomText, durationMode),
+      durationSec: durationMode,
+    };
+  }, [baseBlueprint.scenes, customSceneTexts, durationMode, speechRate]);
+
+  const effectiveBlueprint = useMemo(
+    () => ({
+      ...baseBlueprint,
+      durationSec,
+    }),
+    [baseBlueprint, durationSec]
+  );
+
+  // Reset script overrides when country, comparison country, or duration mode changes
   useEffect(() => {
     setCustomSceneTexts({});
     setActivePreviewSceneIdx(0);
     setPlaybackCurrentSec(0);
     setPlaybackProgress(0);
-    setActiveTotalDurationSec(durationSec);
-  }, [selectedCountry.id, comparisonCountryId, durationSec]);
+  }, [selectedCountry.id, comparisonCountryId, durationMode]);
+
+  useEffect(() => {
+    if (!isPlayingPreview && !isExportingVideo) {
+      setActiveTotalDurationSec(durationSec);
+    }
+  }, [durationSec, isPlayingPreview, isExportingVideo]);
 
   // Cleanup recorded blob URL
   useEffect(() => {
@@ -125,18 +166,9 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
     };
   }, [recordedVideoUrl]);
 
-  // Dynamically rebalance scene durations proportionally to each scene's spoken word count
-  const effectiveScenes: VideoSceneSpec[] = useMemo(() => {
-    const withCustomText = baseBlueprint.scenes.map(scene => ({
-      ...scene,
-      text: customSceneTexts[scene.id] ?? scene.text,
-    }));
-    return rebalanceSceneTimingsByText(withCustomText, durationSec);
-  }, [baseBlueprint.scenes, customSceneTexts, durationSec]);
-
   const recommendedSpeechRate = useMemo(
-    () => computeRecommendedSpeechRate(effectiveScenes, durationSec),
-    [effectiveScenes, durationSec]
+    () => (durationMode === 'full' ? 1.0 : computeRecommendedSpeechRate(effectiveScenes, durationSec)),
+    [effectiveScenes, durationSec, durationMode]
   );
 
   const estimatedVoiceDurationSec = useMemo(
@@ -146,14 +178,26 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
 
   // When Auto-Fit Pace is ON, keep speechRate automatically tuned whenever country, duration, or script changes
   useEffect(() => {
+    if (durationMode === 'full') return;
     if (autoFitPaceEnabled) {
       setSpeechRate(recommendedSpeechRate);
     }
-  }, [autoFitPaceEnabled, recommendedSpeechRate]);
+  }, [autoFitPaceEnabled, recommendedSpeechRate, durationMode]);
+
+  const handleSelectDurationMode = (mode: VideoDurationMode) => {
+    setDurationMode(mode);
+    if (mode === 'full') {
+      setAutoFitPaceEnabled(false);
+      setSpeechRate(1.0);
+      setHoldUntilVoiceFinishes(true);
+    } else {
+      setAutoFitPaceEnabled(true);
+    }
+  };
 
   const socialCopy = useMemo(
-    () => buildVideoSocialCopy(baseBlueprint, orientation),
-    [baseBlueprint, orientation]
+    () => buildVideoSocialCopy(effectiveBlueprint, orientation),
+    [effectiveBlueprint, orientation]
   );
 
   // Draw a static preview frame for any selected scene
@@ -174,14 +218,14 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
       renderPromoVideoFrame({
         ctx,
         orientation,
-        blueprint: baseBlueprint,
+        blueprint: effectiveBlueprint,
         scenes: effectiveScenes,
         currentTimeSec: timeSec,
         photoImg: photoImgRef.current,
         logoImg: logoImgRef.current,
       });
     },
-    [orientation, baseBlueprint, effectiveScenes]
+    [orientation, effectiveBlueprint, effectiveScenes]
   );
 
   // Preload local ReFIREly logo + CORS-safe country photo
@@ -362,7 +406,7 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
 
     // STEP 1: Prepare real Web Audio voiceover AudioBuffers BEFORE starting MediaRecorder
     let timelineScenes: VideoSceneSpec[] = effectiveScenes;
-    let finalDurationSec: number = baseBlueprint.durationSec;
+    let finalDurationSec: number = durationSec;
     let alignedTracks: Array<{
       buffer: AudioBuffer | null;
       audioStartSec: number;
@@ -372,9 +416,13 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
 
     if (voiceEnabled && customAudioFile) {
       hasEmbeddedVoice = true;
-      finalDurationSec = holdUntilVoiceFinishes
-        ? Math.max(baseBlueprint.durationSec, Number((customAudioFile.buffer.duration + 0.5).toFixed(2)))
-        : baseBlueprint.durationSec;
+      finalDurationSec =
+        durationMode === 'full' || holdUntilVoiceFinishes
+          ? Math.max(
+              durationMode === 'full' ? 4 : durationSec,
+              Number((customAudioFile.buffer.duration + 0.5).toFixed(2))
+            )
+          : durationSec;
       timelineScenes = rebalanceSceneTimingsByText(effectiveScenes, finalDurationSec);
       alignedTracks = [
         {
@@ -400,8 +448,9 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
         const aligned = alignTimelineToSynthesizedAudio({
           scenes: effectiveScenes,
           synthesized,
-          targetDurationSec: baseBlueprint.durationSec,
-          holdUntilVoiceFinishes,
+          targetDurationSec: durationSec,
+          holdUntilVoiceFinishes: durationMode === 'full' ? true : holdUntilVoiceFinishes,
+          matchTextAt1x: durationMode === 'full',
         });
         timelineScenes = aligned.alignedScenes;
         finalDurationSec = aligned.finalDurationSec;
@@ -483,7 +532,8 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
         const blob = new Blob(chunks, { type: mimeType });
         const url = URL.createObjectURL(blob);
         const cleanCountry = selectedCountry.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const fileName = `refirely-${cleanCountry}-${durationSec}s.${extension}`;
+        const tag = durationMode === 'full' ? `full-${Math.round(finalDurationSec)}s` : `${durationSec}s`;
+        const fileName = `refirely-${cleanCountry}-${tag}.${extension}`;
 
         setRecordedVideoUrl(prev => {
           if (prev) URL.revokeObjectURL(prev);
@@ -555,7 +605,7 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
       renderPromoVideoFrame({
         ctx,
         orientation,
-        blueprint: baseBlueprint,
+        blueprint: { ...baseBlueprint, durationSec: finalDurationSec },
         scenes: timelineScenes,
         currentTimeSec: clampedSec,
         photoImg: photoImgRef.current,
@@ -629,10 +679,10 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-              Country Promo Video Generator (15s &amp; 30s Reels / YouTube)
+              Country Promo Video Generator (15s, 30s &amp; Full 1x Reels / YouTube)
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Renders animated <strong>15-second</strong> and <strong>30-second</strong> promo videos styled in Refirely&apos;s live light Indigo/Teal/Amber theme &amp; active typography, pulling directly from our 209-country dataset with <strong>local Kokoro neural female narration mixed directly into the downloadable MP4/WebM audio track</strong>.
+              Renders animated <strong>15-second</strong>, <strong>30-second</strong>, or <strong>Full-Length 1.0x Text-Matched</strong> promo videos styled in Refirely&apos;s live light Indigo/Teal/Amber theme &amp; active typography, pulling directly from our 209-country dataset with <strong>local Kokoro neural female narration mixed directly into the downloadable MP4/WebM audio track</strong>.
             </p>
           </div>
 
@@ -641,7 +691,7 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 text-white text-xs font-extrabold shadow-xs">
               <Clock className="w-3.5 h-3.5 text-white" />
               <span>
-                {durationSec}s · {VIDEO_DIMENSIONS[orientation].label}
+                {durationMode === 'full' ? `Full 1x (~${Math.round(durationSec)}s)` : `${durationSec}s`} · {VIDEO_DIMENSIONS[orientation].label}
               </span>
             </span>
             <span className="text-[11px] font-semibold text-slate-500">
@@ -671,19 +721,34 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
             </select>
           </div>
 
-          {/* 2. Optional Comparison Country */}
+          {/* 2. Optional Comparison Country (Can be left blank) */}
           <div className="xl:col-span-3 space-y-1">
-            <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block">
-              2. Compare Against (Optional)
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block">
+                2. Compare Against (Optional)
+              </label>
+              {comparisonCountryId !== '' && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setComparisonCountryId('')}
+                  className="text-[10px] font-extrabold text-indigo-700 hover:text-indigo-950 underline cursor-pointer disabled:opacity-50"
+                >
+                  Clear (Leave Blank)
+                </button>
+              )}
+            </div>
             <select
               value={comparisonCountryId}
               disabled={isBusy}
               onChange={e => setComparisonCountryId(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-60"
             >
+              <option value="">
+                — Leave Blank (No Comparison Country) —
+              </option>
               <option value="auto">
-                ✨ Auto Regional Peer ({baseBlueprint.comparisonCountry?.flag} {baseBlueprint.comparisonCountry?.name || 'Best Match'})
+                ✨ Auto Regional Peer ({autoPeerCountry?.flag} {autoPeerCountry?.name || 'Best Match'})
               </option>
               {countries
                 .filter(c => c.id !== selectedCountry.id)
@@ -695,43 +760,57 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
             </select>
           </div>
 
-          {/* 3. Duration Selector (15s or 30s) */}
-          <div className="xl:col-span-3 space-y-1">
+          {/* 3. Duration Selector (15s, 30s, or Full 1x Match Text Length) */}
+          <div className="xl:col-span-4 space-y-1">
             <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block">
-              3. Video Duration
+              3. Video Duration &amp; Pacing
             </label>
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <div className="grid grid-cols-3 p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1">
               <button
                 type="button"
                 disabled={isBusy}
-                onClick={() => setDurationSec(15)}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
-                  durationSec === 15
+                onClick={() => handleSelectDurationMode(15)}
+                className={`flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
+                  durationMode === 15
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
-                <Clock className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>15s Blitz</span>
               </button>
               <button
                 type="button"
                 disabled={isBusy}
-                onClick={() => setDurationSec(30)}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
-                  durationSec === 30
+                onClick={() => handleSelectDurationMode(30)}
+                className={`flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
+                  durationMode === 30
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
-                <Clock className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>30s Full</span>
+              </button>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleSelectDurationMode('full')}
+                title="Matches the exact length of the text at 1.0x natural speech speed without trimming or speeding up"
+                className={`flex items-center justify-center gap-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
+                  durationMode === 'full'
+                    ? 'bg-gradient-to-r from-teal-600 to-indigo-600 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>Full 1x (~{Math.round(durationSec)}s)</span>
               </button>
             </div>
           </div>
 
           {/* 4. Aspect Ratio Selector (9:16 or 16:9) */}
-          <div className="xl:col-span-3 space-y-1">
+          <div className="xl:col-span-2 space-y-1">
             <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block">
               4. Aspect Ratio
             </label>
@@ -740,27 +819,27 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
                 type="button"
                 disabled={isBusy}
                 onClick={() => setOrientation('vertical')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
+                className={`flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
                   orientation === 'vertical'
                     ? 'bg-gradient-to-r from-teal-600 to-indigo-600 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5 shrink-0" />
-                <span>9:16 Reels</span>
+                <span>9:16</span>
               </button>
               <button
                 type="button"
                 disabled={isBusy}
                 onClick={() => setOrientation('horizontal')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
+                className={`flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
                   orientation === 'horizontal'
                     ? 'bg-gradient-to-r from-teal-600 to-indigo-600 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5 shrink-0" />
-                <span>16:9 YT</span>
+                <span>16:9</span>
               </button>
             </div>
           </div>
@@ -1002,7 +1081,19 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
 
             {/* Live Audio-Video Sync Meter */}
             <div className="lg:col-span-5">
-              {estimatedVoiceDurationSec <= durationSec ? (
+              {durationMode === 'full' ? (
+                <div className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-950 text-xs flex items-center justify-between gap-2">
+                  <div>
+                    <div className="font-extrabold flex items-center gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                      <span>Full Video Length Matched to Text ({speechRate.toFixed(2)}x)</span>
+                    </div>
+                    <p className="text-[11px] text-teal-800 mt-0.5">
+                      Untrimmed full-length video (~<strong>{durationSec.toFixed(1)}s</strong>) · Every scene plays completely
+                    </p>
+                  </div>
+                </div>
+              ) : estimatedVoiceDurationSec <= durationSec ? (
                 <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-center justify-between gap-2">
                   <div>
                     <div className="font-extrabold flex items-center gap-1.5">
@@ -1013,6 +1104,17 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
                       Est. voiceover <strong>{estimatedVoiceDurationSec.toFixed(1)}s</strong> fits inside <strong>{durationSec}.0s</strong> video
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => {
+                      handleSelectDurationMode('full');
+                      onShowToast(`Switched to Full 1.0x untrimmed mode (~${Math.round(estimateSpeechDurationSec(effectiveScenes, 1.0) + 3)}s)!`);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-extrabold shrink-0 cursor-pointer"
+                  >
+                    Use Full 1x Length
+                  </button>
                 </div>
               ) : (
                 <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-center justify-between gap-2">
@@ -1021,20 +1123,33 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
                       Voice (~{estimatedVoiceDurationSec.toFixed(1)}s) is longer than {durationSec}s
                     </div>
                     <p className="text-[11px] text-amber-800 mt-0.5">
-                      Increase speed to <strong>{recommendedSpeechRate.toFixed(2)}x</strong> or shorten a line below.
+                      Match video length at <strong>1.0x</strong> or speed up to <strong>{recommendedSpeechRate.toFixed(2)}x</strong>.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => {
-                      setAutoFitPaceEnabled(true);
-                      setSpeechRate(recommendedSpeechRate);
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0 cursor-pointer"
-                  >
-                    Sync Now
-                  </button>
+                  <div className="flex flex-col sm:flex-row items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => {
+                        handleSelectDurationMode('full');
+                        onShowToast('Switched to Full 1.0x mode — video length now matches the full text without trimming!');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-extrabold shrink-0 cursor-pointer"
+                    >
+                      Match 1x Length
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => {
+                        setAutoFitPaceEnabled(true);
+                        setSpeechRate(recommendedSpeechRate);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0 cursor-pointer"
+                    >
+                      Speed Up
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -1051,7 +1166,9 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-slate-900 border border-indigo-200 text-xs font-extrabold shadow-2xs transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 text-indigo-600" />
-                <span>Live Preview ({durationSec}s + Voice &amp; Music)</span>
+                <span>
+                  Live Preview ({durationMode === 'full' ? `Full 1x ~${Math.round(durationSec)}s` : `${durationSec}s`} + Voice &amp; Music)
+                </span>
               </button>
 
               <button
@@ -1061,7 +1178,8 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
               >
                 <Film className="w-4 h-4" />
                 <span>
-                  Record {durationSec}s {orientation === 'vertical' ? '9:16 Vertical' : '16:9 Landscape'} Video
+                  Record {durationMode === 'full' ? `Full 1x (~${Math.round(durationSec)}s)` : `${durationSec}s`}{' '}
+                  {orientation === 'vertical' ? '9:16 Vertical' : '16:9 Landscape'} Video
                 </span>
               </button>
 
@@ -1272,7 +1390,9 @@ export const AdminPromoVideoStudio: React.FC<AdminPromoVideoStudioProps> = ({
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                   <Wand2 className="w-4 h-4 text-indigo-600" />
-                  <span>Dynamic {durationSec}s Voiceover Script ({effectiveScenes.length} Scenes)</span>
+                  <span>
+                    Dynamic {durationMode === 'full' ? `Full 1x (~${Math.round(durationSec)}s)` : `${durationSec}s`} Voiceover Script ({effectiveScenes.length} Scenes)
+                  </span>
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Synthesized locally via Kokoro Neural TTS &amp; embedded directly inside the downloaded MP4/WebM audio track. Click any scene to preview its chart.

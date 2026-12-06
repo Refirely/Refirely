@@ -407,24 +407,26 @@ export function alignTimelineToSynthesizedAudio(params: {
   synthesized: SynthesizedSceneAudio[];
   targetDurationSec: number;
   holdUntilVoiceFinishes: boolean;
+  matchTextAt1x?: boolean;
 }): {
   alignedTracks: AlignedSceneTrack[];
   alignedScenes: VideoSceneSpec[];
   finalDurationSec: number;
 } {
-  const { scenes, synthesized, targetDurationSec, holdUntilVoiceFinishes } = params;
-  const gapSec = 0.2;
-  const outroHoldPadSec = 0.45;
+  const { scenes, synthesized, targetDurationSec, holdUntilVoiceFinishes, matchTextAt1x = false } = params;
+  const gapSec = matchTextAt1x ? 0.25 : 0.2;
+  const outroHoldPadSec = matchTextAt1x ? 0.65 : 0.45;
 
   const rawSpeechSum = synthesized.reduce((sum, s) => sum + s.rawDurationSec, 0);
   const gapsSum = Math.max(0, scenes.length - 1) * gapSec + outroHoldPadSec;
   const totalNaturalSec = rawSpeechSum + gapsSum;
 
-  // If natural speech is slightly longer than targetDurationSec:
+  // In matchTextAt1x (Full 1x Video Length mode), keep playback rate strictly at 1.0x with zero speed-up or trimming.
+  // Otherwise, if natural speech is longer than targetDurationSec (15s/30s):
   // - When holdUntilVoiceFinishes is ON, allow a mild speed-up up to 1.12x to stay crisp, and extend finalDurationSec if still needed.
   // - When Strict Cutoff is ON, fit playbackRate up to 1.38x so all text still finishes inside targetDurationSec.
   let rateMultiplier = 1.0;
-  if (totalNaturalSec > targetDurationSec) {
+  if (!matchTextAt1x && totalNaturalSec > targetDurationSec) {
     const neededRate = rawSpeechSum / Math.max(2, targetDurationSec - gapsSum);
     rateMultiplier = holdUntilVoiceFinishes
       ? Math.min(1.12, Math.max(1.0, neededRate))
@@ -434,8 +436,8 @@ export function alignTimelineToSynthesizedAudio(params: {
   const effectiveSpeechDurs = synthesized.map(s => s.rawDurationSec / rateMultiplier);
   const totalEffectiveSec = effectiveSpeechDurs.reduce((a, b) => a + b, 0) + gapsSum;
 
-  // Extra visual cushion when speech finishes earlier than targetDurationSec (distributed nicely across scenes, favoring outro)
-  const spareSec = Math.max(0, targetDurationSec - totalEffectiveSec);
+  // Extra visual cushion when speech finishes earlier than targetDurationSec (only in fixed 15s/30s modes)
+  const spareSec = matchTextAt1x ? 0 : Math.max(0, targetDurationSec - totalEffectiveSec);
   const perSceneExtra = scenes.length > 0 ? (spareSec * 0.65) / scenes.length : 0;
   const outroExtra = spareSec * 0.35;
 
@@ -454,9 +456,11 @@ export function alignTimelineToSynthesizedAudio(params: {
 
     const startSec = Number(cursor.toFixed(3));
     const roundedDur = Number(sceneDur.toFixed(3));
+    const endSec = Number((startSec + roundedDur).toFixed(1));
 
     const updatedScene: VideoSceneSpec = {
       ...scene,
+      label: `Scene ${idx + 1} · ${scene.shortTitle} (${startSec.toFixed(1)}–${endSec.toFixed(1)}s)`,
       startSec,
       durationSec: roundedDur,
     };
@@ -473,9 +477,11 @@ export function alignTimelineToSynthesizedAudio(params: {
     cursor += roundedDur;
   });
 
-  const finalDurationSec = holdUntilVoiceFinishes
-    ? Math.max(targetDurationSec, Number(cursor.toFixed(2)))
-    : targetDurationSec;
+  const finalDurationSec = matchTextAt1x
+    ? Number(cursor.toFixed(2))
+    : holdUntilVoiceFinishes
+      ? Math.max(targetDurationSec, Number(cursor.toFixed(2)))
+      : targetDurationSec;
 
   return {
     alignedTracks,
