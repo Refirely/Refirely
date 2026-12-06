@@ -65,6 +65,7 @@ export type AppView =
   | 'fire-calculator'
   | 'scout'
   | 'visa-check'
+  | 'digital-passport'
   | 'community' 
   | 'meetups' 
   | 'messages' 
@@ -363,9 +364,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const initialRoute = React.useMemo(() => parseUrlToRoute(countries), []);
   const [currentView, setCurrentView] = useState<AppView>(() => {
     try {
+      if (
+        typeof window !== 'undefined' &&
+        (window.location.search.includes('sharedPassport=') ||
+          window.location.search.includes('passportShare='))
+      ) {
+        return 'digital-passport';
+      }
       const explicitAuth = localStorage.getItem(`${LOCAL_STORAGE_KEY}_explicit_auth_v2`);
       const savedUserId = localStorage.getItem(`${LOCAL_STORAGE_KEY}_current_user_id`);
-      if (explicitAuth === 'true' && savedUserId === 'usr-ganesh') {
+      if (explicitAuth === 'true' && savedUserId === 'usr-ganesh' && initialRoute.view === 'landing') {
         return 'admin';
       }
     } catch {}
@@ -435,6 +443,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const currentFull = window.location.pathname + window.location.search;
     // Preserve '?signup=success' query parameter for Google Ads & GTM conversion tracking across any view
     if (window.location.search.includes('signup=success')) {
+      return;
+    }
+    // Preserve deep-linked Digital Passport shared preview parameters (?sharedPassport=... or ?passportShare=...)
+    if (
+      currentView === 'digital-passport' &&
+      (window.location.search.includes('sharedPassport=') ||
+        window.location.search.includes('passportShare='))
+    ) {
       return;
     }
     // Preserve deep-linked Visa Check route parameters (e.g. /visa-check/in-to-pt or /visa-check?from=IN&to=PT)

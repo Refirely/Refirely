@@ -7,6 +7,7 @@ import { doc, setDoc, getDocs, deleteDoc, collection } from 'firebase/firestore'
 import { HavenMatcherWidget } from './HavenMatcherWidget';
 import { CountryJournal } from './CountryJournal';
 import { UserFinancialsDashboard } from './UserFinancialsDashboard';
+import { DigitalPassportStudio } from './DigitalPassportStudio';
 import { WORLD_COUNTRIES, getWorldCountryFlag, ALL_INTEREST_SUGGESTIONS } from '../data/userAccounts';
 import { getUserEarnedBadges, getAllBadgesProgress } from '../data/badgeDefinitions';
 import { BadgePill } from './BadgePill';
@@ -34,6 +35,7 @@ export type UserDashboardTab =
   | 'matcher'
   | 'scout'
   | 'profile'
+  | 'passport'
   | 'journal'
   | 'checklist'
   | 'all';
@@ -562,6 +564,14 @@ export const UserDashboard: React.FC = () => {
       activeClass: 'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white shadow-sm',
     },
     {
+      id: 'passport',
+      label: 'Digital Passport',
+      shortLabel: 'Passport',
+      badge: `${userProfile.digitalPassport?.stamps?.length || userProfile.travelHistory?.length || 4} Stamps`,
+      icon: <Stamp className="w-3.5 h-3.5 shrink-0" />,
+      activeClass: 'bg-gradient-to-r from-rose-600 via-amber-500 to-indigo-600 text-white shadow-sm',
+    },
+    {
       id: 'journal',
       label: 'Country Journal',
       shortLabel: 'Journal',
@@ -714,6 +724,13 @@ export const UserDashboard: React.FC = () => {
         {/* Streamlined Non-Duplicated Action Buttons */}
         <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
           <button
+            onClick={() => handleSelectTab('passport')}
+            className="px-3.5 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-rose-600 via-amber-500 to-indigo-600 text-white hover:from-rose-700 hover:to-indigo-700 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap"
+          >
+            <Stamp className="w-3.5 h-3.5" />
+            <span>Digital Passport 🛂</span>
+          </button>
+          <button
             onClick={() => openEditProfile('about')}
             className="px-3.5 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-orange-600 via-amber-600 to-purple-600 text-white hover:from-orange-700 hover:to-purple-700 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap"
           >
@@ -754,6 +771,7 @@ export const UserDashboard: React.FC = () => {
               {activeTab === 'matcher' && 'Haven Matcher AI & Visa Eligibility'}
               {activeTab === 'scout' && `Saved Scout & Hop Roadmaps (${savedScoutTrips.length})`}
               {activeTab === 'profile' && 'Expat Profile, Travel Log & Languages'}
+              {activeTab === 'passport' && 'Interactive Digital Passport Booklet, Visas & Immigration Stamps'}
               {activeTab === 'journal' && `Country Journal (${journalEntryList.length})`}
               {activeTab === 'checklist' && `Relocation Checklist (${progressPercent}%), Visas & Meetups`}
               {activeTab === 'all' && 'All Modules Expanded'}
@@ -803,8 +821,8 @@ export const UserDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* All 7 Module Tabs Visible simultaneously in a responsive grid (No clipping, no horizontal scroll) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5">
+        {/* All 8 Module Tabs Visible simultaneously in a responsive grid (No clipping, no horizontal scroll) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5">
           {moduleTabs.map(tab => {
             const isActive = activeTab === tab.id;
             return (
@@ -2124,6 +2142,15 @@ export const UserDashboard: React.FC = () => {
           </div>
         </div>
       </motion.div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* TAB: DIGITAL PASSPORT BOOKLET, VISAS & IMMIGRATION STAMPS             */}
+      {/* ===================================================================== */}
+      {(activeTab === 'passport' || activeTab === 'all') && (
+        <div className="animate-in fade-in duration-200">
+          <DigitalPassportStudio embeddedInDashboard />
+        </div>
       )}
 
       {/* ===================================================================== */}

@@ -3,7 +3,7 @@ import type { HeldVisaId } from '../types/visaCheck';
 export const PUBLIC_SITE_ORIGIN = 'https://refirely.com';
 
 export interface StaticPageSeoConfig {
-  view: 'landing' | 'explore' | 'compare' | 'fire-calculator' | 'scout' | 'visa-check' | 'community' | 'meetups' | 'dashboard' | 'messages';
+  view: 'landing' | 'explore' | 'compare' | 'fire-calculator' | 'scout' | 'visa-check' | 'digital-passport' | 'community' | 'meetups' | 'dashboard' | 'messages';
   path: string;
   title: string;
   description: string;
@@ -176,6 +176,22 @@ export const STATIC_PAGE_SEO: Record<StaticPageSeoConfig['view'], StaticPageSeoC
     ogImageAlt: 'Direct Expat Messaging on ReFirely',
     schemaType: 'WebPage',
     schemaName: 'Direct Expat Messaging & Relocation Connections',
+  },
+  'digital-passport': {
+    view: 'digital-passport',
+    path: '/digital-passport',
+    title: 'Interactive Digital Passport Booklet, Visa Foil & Immigration Stamp Generator | ReFirely',
+    description:
+      'Generate your personalized Digital Passport booklet with authentic nationality covers, holographic visa stickers, animated entry & exit immigration stamps, PDF booklet export & social share cards.',
+    keywords:
+      'digital passport generator, custom immigration stamps generator, virtual passport booklet, travel stamp collection, expat visa tracker, passport cover by nationality, PDF passport booklet download, ReFirely digital passport',
+    ogImage: `${PUBLIC_SITE_ORIGIN}/assets/og/visa-passports.jpg`,
+    ogImageType: 'image/jpeg',
+    ogImageWidth: '1408',
+    ogImageHeight: '768',
+    ogImageAlt: 'ReFirely Interactive Digital Passport Booklet & Immigration Stamp Generator',
+    schemaType: 'WebApplication',
+    schemaName: 'ReFirely Interactive Digital Passport & Immigration Stamp Generator',
   },
 };
 

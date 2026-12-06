@@ -21,6 +21,7 @@ const VALID_VIEWS: AppView[] = [
   'fire-calculator',
   'scout',
   'visa-check',
+  'digital-passport',
   'community',
   'meetups',
   'messages',
@@ -96,6 +97,11 @@ export function parseUrlToRoute(countries: Country[]): { view: AppView; countryI
         c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === clean
     );
   };
+
+  // 0. Check ?sharedPassport=<token> or ?passportShare=<token>
+  if (params.has('sharedPassport') || params.has('passportShare')) {
+    return { view: 'digital-passport' };
+  }
 
   // 1. Check ?country=<id>
   if (countryParam) {
@@ -929,6 +935,7 @@ const VIEW_RING_PALETTES: Record<AppView, [string, string, string, string]> = {
   'fire-calculator': ['#f59e0b', '#ea580c', '#10b981', '#6366f1'],
   scout: ['#14b8a6', '#6366f1', '#f59e0b', '#10b981'],
   'visa-check': ['#0d9488', '#4f46e5', '#f59e0b', '#10b981'],
+  'digital-passport': ['#4f46e5', '#f59e0b', '#14b8a6', '#e11d48'],
   community: ['#14b8a6', '#3b82f6', '#8b5cf6', '#f59e0b'],
   meetups: ['#f97316', '#ec4899', '#6366f1', '#10b981'],
   messages: ['#06b6d4', '#6366f1', '#d946ef', '#f43f5e'],

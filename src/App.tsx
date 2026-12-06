@@ -9,6 +9,7 @@ import { CompareStudio } from './components/CompareStudio';
 import { FireCalculatorPage } from './components/FireCalculatorPage';
 import { ScoutHopPlanner } from './components/ScoutHopPlanner';
 import { VisaCheckPage } from './components/VisaCheckPage';
+import { DigitalPassportStudio } from './components/DigitalPassportStudio';
 import { CommunityHub } from './components/CommunityHub';
 import { MeetupsView } from './components/MeetupsView';
 import { DirectMessenger } from './components/DirectMessenger';
@@ -133,6 +134,7 @@ const MainContent: React.FC = () => {
             {currentView === 'fire-calculator' && <FireCalculatorPage />}
             {currentView === 'scout' && <ScoutHopPlanner />}
             {currentView === 'visa-check' && <VisaCheckPage />}
+            {currentView === 'digital-passport' && <DigitalPassportStudio />}
             {currentView === 'community' && <CommunityHub />}
             {currentView === 'meetups' && <MeetupsView />}
             {currentView === 'messages' && (
@@ -219,6 +221,15 @@ const MainContent: React.FC = () => {
                 <span>Platform Features</span>
               </span>
               <ul className="space-y-1.5">
+                <li>
+                  <a
+                    href={getViewUrl('digital-passport')}
+                    onClick={(e) => handleSpaViewClick(e, 'digital-passport')}
+                    className="hover:text-rose-600 hover:underline transition-colors flex items-center gap-1.5 font-bold text-rose-700"
+                  >
+                    <span>Digital Passport &amp; Stamp Booklet 🛂</span>
+                  </a>
+                </li>
                 <li>
                   <button
                     onClick={() => openBadgeModal('all')}

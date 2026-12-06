@@ -19,6 +19,7 @@ export type ViewState =
   | 'fire-calculator'
   | 'scout'
   | 'visa-check'
+  | 'digital-passport'
   | 'community'
   | 'meetups'
   | 'messages'
@@ -345,11 +346,78 @@ export interface UserProfile {
   languagesKnown?: KnownLanguage[];
   interests?: string[];
   travelHistory?: VisitedCountry[];
+  digitalPassport?: DigitalPassportData;
   finances?: UserFinancialPortfolio;
   freedomMapQuiz?: UserFreedomMapPreferences;
   role: 'member' | 'admin';
   signupNumber?: number;
   badges?: EarnedBadge[];
+}
+
+export type PassportTypeClassification =
+  | 'regular'
+  | 'diplomatic'
+  | 'official'
+  | 'special-green'
+  | 'world-citizen';
+
+export type PassportCoverColorTheme =
+  | 'burgundy'
+  | 'navy'
+  | 'emerald'
+  | 'crimson'
+  | 'obsidian'
+  | 'cerulean'
+  | 'white';
+
+export interface PassportVisaItem {
+  id: string;
+  countryName: string;
+  countryFlag: string;
+  visaType: string;
+  visaCategory: 'Retirement / Passive Income' | 'Digital Nomad / Remote Work' | 'Golden Visa / Investor' | 'Tourist / Multi-Entry' | 'Permanent Residency' | 'Work / Business';
+  validFrom: string;
+  validUntil: string;
+  entries: 'MULT' | 'SINGLE' | 'DOUBLE';
+  controlNumber: string;
+  issuingPost: string;
+  remarks?: string;
+}
+
+export type StampShapeStyle = 'circular' | 'hexagonal' | 'oval' | 'rectangular' | 'shield';
+export type StampInkColor = 'crimson' | 'indigo' | 'emerald' | 'violet' | 'amber' | 'teal';
+
+export interface PassportStampItem {
+  id: string;
+  countryName: string;
+  countryFlag: string;
+  countryCode3: string;
+  entryDate: string;
+  exitDate?: string;
+  portOfEntry: string;
+  transportMode: 'air' | 'land' | 'sea';
+  shape: StampShapeStyle;
+  inkColor: StampInkColor;
+  rotationDeg: number;
+  purpose?: string;
+  isPreloadedFromHistory?: boolean;
+}
+
+export interface DigitalPassportData {
+  nationality: string;
+  passportType: PassportTypeClassification;
+  coverThemeOverride?: PassportCoverColorTheme;
+  passportNumber: string;
+  holderSurname: string;
+  holderGivenNames: string;
+  dateOfBirth: string;
+  placeOfBirth: string;
+  issueDate: string;
+  expiryDate: string;
+  issuingAuthority: string;
+  visas: PassportVisaItem[];
+  stamps: PassportStampItem[];
+  updatedAt: string;
 }
 
 export interface Comment {
