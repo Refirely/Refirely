@@ -1,5 +1,6 @@
 import React from 'react';
 import { Country } from '../types';
+import { getCountryDossierFreshness } from '../utils/dossierFreshness';
 import {
   FileText, CheckCircle2, Clock, DollarSign, Calendar,
   ShieldAlert, Globe, Briefcase, Award, AlertCircle
@@ -18,6 +19,8 @@ interface VisaDetailRow {
 }
 
 export const VisaRequirementsTable: React.FC<VisaRequirementsTableProps> = ({ country }) => {
+  const freshness = getCountryDossierFreshness(country.id, country.name);
+
   // Country specific structured visa rules
   const getVisaSpecifications = (c: Country): VisaDetailRow[] => {
     // 1. Age Eligibility
@@ -49,7 +52,7 @@ export const VisaRequirementsTable: React.FC<VisaRequirementsTableProps> = ({ co
     const bankBuffer = c.id === 'thailand'
       ? '800,000 THB (~$22,500 USD) deposited in a Thai bank, or pension certification'
       : c.id === 'portugal'
-      ? 'Recommended €10,000–€15,000 buffer in Portuguese bank account'
+      ? 'Recommended €10,500–€15,000 buffer in Portuguese bank account'
       : c.id === 'spain'
       ? 'Proof of €28,800/yr savings if applying via lump-sum solvency'
       : c.id === 'philippines'
@@ -100,8 +103,12 @@ export const VisaRequirementsTable: React.FC<VisaRequirementsTableProps> = ({ co
     // 5. Renewal Cadence & Timeline to Permanent Residency
     const renewalCadence = c.id === 'panama' || c.id === 'peru'
       ? 'Permanent status; valid for life with periodic entry'
-      : c.id === 'portugal' || c.id === 'spain' || c.id === 'france' || c.id === 'greece' || c.id === 'italy' || c.id === 'czech-republic' || c.id === 'poland' || c.id === 'romania' || c.id === 'estonia' || c.id === 'slovakia'
-      ? 'Renewable every 1–3 years; eligible for Permanent Residency & EU status after 5 years'
+      : c.id === 'portugal'
+      ? 'Renewable every 2–3 years; 5 yrs to Permanent Residency; min. 7 yrs (EU/CPLP) to 10 yrs (Non-EU) for Citizenship (2026 Law)'
+      : c.id === 'spain' || c.id === 'france' || c.id === 'greece' || c.id === 'italy' || c.id === 'czech-republic' || c.id === 'poland' || c.id === 'romania' || c.id === 'estonia' || c.id === 'slovakia'
+      ? 'Renewable every 1–3 years; eligible for EU Long-Term / Permanent Residency after 5 years'
+      : c.id === 'finland'
+      ? 'Renewable 1–4 year permits; 6 yrs for Permanent Residency (4-yr fast track) & 5–8 yrs for Citizenship (2026 Reform)'
       : c.id === 'costa-rica' || c.id === 'mauritius' || c.id === 'el-salvador' || c.id === 'serbia' || c.id === 'grenada'
       ? 'Eligible for Permanent Residency after 3 years of legal residency'
       : c.id === 'thailand' || c.id === 'united-arab-emirates'
@@ -302,11 +309,22 @@ export const VisaRequirementsTable: React.FC<VisaRequirementsTableProps> = ({ co
       </div>
 
       {/* Table Footer Note */}
-      <div className="p-4 bg-gradient-to-r from-slate-50 via-indigo-50/30 to-teal-50/30 border-t border-indigo-100 flex items-start gap-2.5 text-xs text-slate-600">
-        <AlertCircle className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          <strong className="text-slate-900">Immigration Advisory:</strong> Requirements are verified directly against official consulate decrees. Income requirements are calculated based on national minimum wage baselines or statutory exchange rates. Consult an accredited immigration attorney before submitting consular dossiers.
-        </p>
+      <div className="p-4 bg-gradient-to-r from-slate-50 via-indigo-50/30 to-teal-50/30 border-t border-indigo-100 space-y-2 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>Data Last Collected &amp; Verified: {freshness.lastCollectedDate} ({freshness.auditCycle})</span>
+          </span>
+          <span className="text-[11px] font-semibold text-indigo-900">
+            Authority: {freshness.primaryAuthority}
+          </span>
+        </div>
+        <div className="flex items-start gap-2.5 pt-1">
+          <AlertCircle className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="text-slate-900">2026 Statutory Update:</strong> {freshness.latestRegulatoryHighlight}
+          </p>
+        </div>
       </div>
     </div>
   );

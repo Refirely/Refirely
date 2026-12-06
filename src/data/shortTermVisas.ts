@@ -35,7 +35,7 @@ export const SHORT_TERM_VISA_DATABASE: Record<string, ShortTermVisaOption[]> = {
       keyConditions: [
         'Must provide employment contract or independent contractor agreements with non-Portuguese entities.',
         'Requires certified Portuguese bank account and 12-month lease agreement or registered accommodation.',
-        'Does not convert automatically to 5-year PR pathway unless upgraded to D8 Residence Visa.',
+        'Does not count toward the 5-year Permanent Residency or 7-to-10-year Citizenship clock (Organic Law No. 1/2026) unless upgraded to a D8 Residence Permit card.',
       ],
     },
     {

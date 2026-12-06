@@ -145,9 +145,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-rose-900 via-slate-900 to-indigo-950',
   },
   'bonaire': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Fort_Oranje%2C_Kralendijk%2C_Bonaire%2C_with_the_cruise_ship_AIDAperla_-_February_2020.jpg/960px-Fort_Oranje%2C_Kralendijk%2C_Bonaire%2C_with_the_cruise_ship_AIDAperla_-_February_2020.jpg',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/BONAIRE-kralendijk-hafen-2.jpg/960px-BONAIRE-kralendijk-hafen-2.jpg',
     fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Coast_%28%26_beach%29_on_Bonaire-5.jpg/960px-Coast_%28%26_beach%29_on_Bonaire-5.jpg',
-    landmarkLabel: 'Kralendijk & Coral Coast',
+    landmarkLabel: 'Kralendijk Waterfront & Coral Coast',
     gradientFallback: 'from-cyan-800 via-teal-950 to-slate-900',
   },
   'bosnia-and-herzegovina': {
@@ -181,9 +181,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-indigo-900 via-slate-900 to-blue-950',
   },
   'bulgaria': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Belogradchik_Rocks_%28%D0%91%D0%B5%D0%BB%D0%BE%D0%B3%D1%80%D0%B0%D0%B4%D1%87%D0%B8%D1%88%D0%BA%D0%B8_%D1%81%D0%BA%D0%B0%D0%BB%D0%B8%29_-_by_Pudelek.JPG/960px-Belogradchik_Rocks_%28%D0%91%D0%B5%D0%BB%D0%BE%D0%B3%D1%80%D0%B0%D0%B4%D1%87%D0%B8%D1%88%D0%BA%D0%B8_%D1%81%D0%BA%D0%B0%D0%BB%D0%B8%29_-_by_Pudelek.JPG',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Belogradchik_Rocks_%28%D0%91%D0%B5%D0%BB%D0%BE%D0%B3%D1%80%D0%B0%D0%B4%D1%87%D0%B8%D1%88%D0%BA%D0%B8_%D1%81%D0%BA%D0%B0%D0%BB%D0%B8%29_-_by_Pudelek_2.JPG/960px-Belogradchik_Rocks_%28%D0%91%D0%B5%D0%BB%D0%BE%D0%B3%D1%80%D0%B0%D0%B4%D1%87%D0%B8%D1%88%D0%BA%D0%B8_%D1%81%D0%BA%D0%B0%D0%BB%D0%B8%29_-_by_Pudelek_2.JPG',
-    landmarkLabel: 'Seven Rila Lakes & Veliko Tarnovo',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Panoramic_view_over_central_Sofia_and_the_Vitosha_Mountain_2017-10-08.jpg/960px-Panoramic_view_over_central_Sofia_and_the_Vitosha_Mountain_2017-10-08.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Rila_Monastery%2C_August_2013.jpg/960px-Rila_Monastery%2C_August_2013.jpg',
+    landmarkLabel: 'Sofia Alexander Nevsky & Rila Monastery',
     gradientFallback: 'from-orange-900 via-amber-950 to-slate-900',
   },
   'cambodia': {
@@ -235,9 +235,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-orange-900 via-amber-950 to-slate-900',
   },
   'colombia': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Jeeps_Willys_in_Cocora_Valley%2C_Colombia.jpg/960px-Jeeps_Willys_in_Cocora_Valley%2C_Colombia.jpg',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Horses_in_Cocora_Valley%2C_Colombia.jpg/960px-Horses_in_Cocora_Valley%2C_Colombia.jpg',
-    landmarkLabel: 'Cocora Valley & Guatapé',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/El_Pe%C3%B1ol_de_Guatap%C3%A9_%28The_Rock_of_Guatape%29_2017-04-10.jpg/960px-El_Pe%C3%B1ol_de_Guatap%C3%A9_%28The_Rock_of_Guatape%29_2017-04-10.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Museo_Naval_del_Caribe.JPG/960px-Museo_Naval_del_Caribe.JPG',
+    landmarkLabel: 'El Peñón de Guatapé & Cartagena de Indias',
     gradientFallback: 'from-rose-900 via-slate-900 to-indigo-950',
   },
   'comoros': {
@@ -265,15 +265,15 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-sky-900 via-blue-950 to-slate-900',
   },
   'croatia': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Casco_viejo_de_Dubrovnik%2C_Croacia%2C_2014-04-13%2C_DD_18.JPG/960px-Casco_viejo_de_Dubrovnik%2C_Croacia%2C_2014-04-13%2C_DD_18.JPG',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Casco_viejo_de_Dubrovnik%2C_Croacia%2C_2014-04-14%2C_DD_07.JPG/960px-Casco_viejo_de_Dubrovnik%2C_Croacia%2C_2014-04-14%2C_DD_07.JPG',
-    landmarkLabel: 'Dubrovnik, Rovinj & Dalmatian Coast',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/The_walls_of_the_fortress_and_View_of_the_old_city._panorama.jpg/960px-The_walls_of_the_fortress_and_View_of_the_old_city._panorama.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/View_in_Plitvice_Lakes_National_Park.jpg/960px-View_in_Plitvice_Lakes_National_Park.jpg',
+    landmarkLabel: 'Dubrovnik Adriatic Coast & Plitvice Lakes',
     gradientFallback: 'from-emerald-900 via-teal-950 to-slate-900',
   },
   'cuba': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Fragmento_del_Valle_de_Vi%C3%B1ales._Cuba.JPG/960px-Fragmento_del_Valle_de_Vi%C3%B1ales._Cuba.JPG',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Urania_moth_%28Urania_boisduvalii%29.JPG/960px-Urania_moth_%28Urania_boisduvalii%29.JPG',
-    landmarkLabel: 'Havana Waterfront & Viñales',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/DJI_0197_crp_wiki.jpg/960px-DJI_0197_crp_wiki.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Havana_malecon_%28cropped%29.jpg/960px-Havana_malecon_%28cropped%29.jpg',
+    landmarkLabel: 'Havana El Capitolio & Malecón Coastline',
     gradientFallback: 'from-indigo-900 via-slate-900 to-blue-950',
   },
   'curacao': {
@@ -283,9 +283,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-orange-900 via-amber-950 to-slate-900',
   },
   'cyprus': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Three_palm_trees_during_the_sunset%2C_Ayia_Marina_Chrysochous%2C_Paphos_District%2C_Cyprus_02.jpg/960px-Three_palm_trees_during_the_sunset%2C_Ayia_Marina_Chrysochous%2C_Paphos_District%2C_Cyprus_02.jpg',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Tetraod%C3%B3ntido_%28Torquigener_flavimaculosus%29%2C_Pistol_Bay%2C_Pafos%2C_Chipre%2C_2021-12-12%2C_DD_11.jpg/960px-Tetraod%C3%B3ntido_%28Torquigener_flavimaculosus%29%2C_Pistol_Bay%2C_Pafos%2C_Chipre%2C_2021-12-12%2C_DD_11.jpg',
-    landmarkLabel: 'Cape Greco & Mediterranean Coast',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Roca_de_Afrodita%2C_Chipre%2C_2021-12-10%2C_DD_65.jpg/960px-Roca_de_Afrodita%2C_Chipre%2C_2021-12-10%2C_DD_65.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Cape_Greco_view_3.jpg/960px-Cape_Greco_view_3.jpg',
+    landmarkLabel: 'Petra tou Romiou & Cape Greco Coast',
     gradientFallback: 'from-rose-900 via-slate-900 to-indigo-950',
   },
   'czech-republic': {
@@ -721,9 +721,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-rose-900 via-slate-900 to-indigo-950',
   },
   'mexico': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Tulum_-_God_of_the_Winds_Temple_03.JPG/960px-Tulum_-_God_of_the_Winds_Temple_03.JPG',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Mexico-5790_-_Beach_Front_Property_%284627547877%29.jpg/960px-Mexico-5790_-_Beach_Front_Property_%284627547877%29.jpg',
-    landmarkLabel: 'Chichén Itzá & Tulum Coast',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/960px-Chichen_Itza_3.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Bellas_Artes_01.jpg/960px-Bellas_Artes_01.jpg',
+    landmarkLabel: 'Chichén Itzá & Palacio de Bellas Artes',
     gradientFallback: 'from-cyan-800 via-teal-950 to-slate-900',
   },
   'micronesia': {
@@ -925,9 +925,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-teal-900 via-slate-900 to-cyan-950',
   },
   'romania': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Sighi%C5%9Foara_%28Sch%C3%A4%C3%9Fburg%2C_Segesv%C3%A1r%29_-_view_from_CT2.jpg/960px-Sighi%C5%9Foara_%28Sch%C3%A4%C3%9Fburg%2C_Segesv%C3%A1r%29_-_view_from_CT2.jpg',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Pele%C5%9F_-_sculpture_in_gardens.JPG/960px-Pele%C5%9F_-_sculpture_in_gardens.JPG',
-    landmarkLabel: 'Peleș Castle & Carpathian Peaks',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/01_Chateau_Peles.jpg/960px-01_Chateau_Peles.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Castelul_Bran2.jpg/960px-Castelul_Bran2.jpg',
+    landmarkLabel: 'Peleș Castle & Bran Castle in Transylvania',
     gradientFallback: 'from-amber-900 via-slate-900 to-teal-950',
   },
   'russia': {
@@ -1189,9 +1189,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-indigo-900 via-slate-900 to-blue-950',
   },
   'united-arab-emirates': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Jaddaf_Skyline_View_Dubai_Jul23_A7C_05226.jpg/960px-Jaddaf_Skyline_View_Dubai_Jul23_A7C_05226.jpg',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Dubai_Marina_and_skyline_from_Le_Royal_M%C3%A9ridien_Beach_Resort_and_Spa_at_night.jpg/960px-Dubai_Marina_and_skyline_from_Le_Royal_M%C3%A9ridien_Beach_Resort_and_Spa_at_night.jpg',
-    landmarkLabel: 'Burj Khalifa & Dubai Marina',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Dubai_Marina_Skyline.jpg/960px-Dubai_Marina_Skyline.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Dubai_skyscrapers_at_night_2011.jpg/960px-Dubai_skyscrapers_at_night_2011.jpg',
+    landmarkLabel: 'Dubai Marina & Downtown Dubai Skyline',
     gradientFallback: 'from-orange-900 via-amber-950 to-slate-900',
   },
   'united-kingdom': {
@@ -1201,9 +1201,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-rose-900 via-slate-900 to-indigo-950',
   },
   'united-states': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tunnel_View%2C_Yosemite_Valley%2C_Yosemite_NP_-_Diliff.jpg/960px-Tunnel_View%2C_Yosemite_Valley%2C_Yosemite_NP_-_Diliff.jpg',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Valley_View_Yosemite_August_2013_002.jpg/960px-Valley_View_Yosemite_August_2013_002.jpg',
-    landmarkLabel: 'Golden Gate & Manhattan Skyline',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/960px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Luchtfoto_van_Lower_Manhattan.jpg/960px-Luchtfoto_van_Lower_Manhattan.jpg',
+    landmarkLabel: 'Golden Gate Bridge & Manhattan Skyline',
     gradientFallback: 'from-cyan-800 via-teal-950 to-slate-900',
   },
   'uruguay': {
@@ -1219,9 +1219,9 @@ export const COUNTRY_LANDMARK_PHOTOS: Record<string, CountryPhotoConfig> = {
     gradientFallback: 'from-amber-900 via-slate-900 to-teal-950',
   },
   'uzbekistan': {
-    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Decorated_walls_of_Registan_Square_in_Samarkand%2C_Uzbekistan_-_03.jpg/960px-Decorated_walls_of_Registan_Square_in_Samarkand%2C_Uzbekistan_-_03.jpg',
-    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Decorated_walls_of_Registan_Square_in_Samarkand%2C_Uzbekistan_-_04.jpg/960px-Decorated_walls_of_Registan_Square_in_Samarkand%2C_Uzbekistan_-_04.jpg',
-    landmarkLabel: 'Registan Square, Samarkand',
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/RegistanSquare_Samarkand.jpg/960px-RegistanSquare_Samarkand.jpg',
+    fallbackPhotoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Shah-i-Zinda%2C_Samarkand_%28Shohi-Zinda_majmuasi%2C_Samarqand%2C_%D0%A8%D0%B0%D1%85%D0%B8_%D0%97%D0%B8%D0%BD%D0%B4%D0%B0%29.jpg/960px-Shah-i-Zinda%2C_Samarkand_%28Shohi-Zinda_majmuasi%2C_Samarqand%2C_%D0%A8%D0%B0%D1%85%D0%B8_%D0%97%D0%B8%D0%BD%D0%B4%D0%B0%29.jpg',
+    landmarkLabel: 'Registan Square & Shah-i-Zinda, Samarkand',
     gradientFallback: 'from-sky-900 via-blue-950 to-slate-900',
   },
   'vanuatu': {

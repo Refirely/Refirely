@@ -91,6 +91,23 @@ export const COUNTRY_SPECIFIC_FAQS: Record<string, PreRetirementFaqItem[]> = {
       ],
       keyAgenciesOrForms: ['Portal das Finanças (Registo de Contratos de Arrendamento)', 'Caderneta Predial (Property Tax Sheet)'],
       estimatedResolutionTime: '3 to 6 weeks for property search and contract registration'
+    },
+    {
+      id: 'pt-citizenship-2026-law',
+      question: 'Did Portugal change its 5-year citizenship & residency timeline in 2026 (Organic Law No. 1/2026)?',
+      category: 'taxes',
+      categoryLabel: 'Residency & Citizenship Law (2026)',
+      hurdleSeverity: 'High',
+      shortSummary: 'Yes. Under Organic Law No. 1/2026 (effective May 19, 2026), citizenship by naturalization increased from 5 years to a minimum of 7 years (for EU/EEA & CPLP nationals) or 10 years (for US, UK, Canada & non-EU nationals), counted from physical residence card issuance. Permanent Residency remains at 5 years.',
+      detailedAnswer: 'On May 19, 2026, Organic Law No. 1/2026 (Lei Orgânica n.º 1/2026) replaced Portugal’s universal 5-year citizenship rule. Under the new law, naturalization for an EU passport now requires a minimum of 7 years of legal residence for citizens of EU/EEA states and Portuguese-speaking CPLP nations (e.g., Brazil), and 10 years for all other third-country nationals (including US, UK, Canadian, Australian, and Indian citizens). Furthermore, the residency clock now starts strictly on the date printed on your first physical residence permit card issued by AIMA—not the date your initial visa or residency application was submitted. Importantly, Permanent Residency (a 5-year renewable resident card and EU Long-Term Resident status) still requires only 5 years of legal temporary residence plus basic A2 Portuguese proficiency.',
+      actionableChecklist: [
+        'Plan for a 5-year timeline to Permanent Residency (Título de Residência Permanente), which grants indefinite living rights in Portugal',
+        'Budget 7 years (EU/CPLP nationals) or 10 years (US/UK/non-EU nationals) from the issue date of your first AIMA residence card for full Portuguese citizenship',
+        'Keep your physical AIMA residence card and renewal receipts archived, as the naturalization clock is measured from the first card issuance date',
+        'Complete your CIPLE A2 Portuguese language exam or accredited 150-hour PLA course early so you qualify for Permanent Residency at year 5'
+      ],
+      keyAgenciesOrForms: ['Lei Orgânica n.º 1/2026 (May 19, 2026)', 'IRN (Instituto dos Registos e do Notariado)', 'AIMA Residence Card', 'CIPLE A2 Certificate'],
+      estimatedResolutionTime: '5 years for Permanent Residency; 7 to 10 years for Citizenship'
     }
   ],
 

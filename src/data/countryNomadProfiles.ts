@@ -64,9 +64,9 @@ const CURATED_NOMAD_PROFILES: Record<string, Partial<CountryNomadProfile>> = {
     coworkingDensity: 'World-Class Nomad Hub',
     topNomadCities: ['Lisbon (Santos / Cais do Sodré)', 'Porto (Cedofeita / Bonfim)', 'Ericeira (Surf & Remote)', 'Madeira (Ponta do Sol Nomad Village)'],
     remoteWorkVisaName: 'D8 Digital Nomad Temporary Stay Visa',
-    remoteWorkVisaIncomeUSD: 3560, // 4x Portuguese minimum wage (~€3,280/mo)
-    remoteWorkVisaStay: '1 Year (Renewable) or 2-Year Residency Card',
-    remoteWorkVisaDetails: 'Tailored for remote employees and contractors of foreign companies. Temporary 1-year permit avoids immediate tax lock-in; convertible to 5-year permanent residency pathway.',
+    remoteWorkVisaIncomeUSD: 3680, // 4x Portuguese minimum wage (~€3,480–€3,680/mo)
+    remoteWorkVisaStay: '1 Year (Temporary Stay) or 2-Year D8 Residency Card',
+    remoteWorkVisaDetails: 'Tailored for remote employees and contractors of foreign companies. The 2-year D8 Residence Permit leads to Permanent Residency after 5 years and Citizenship after 7 years (EU/CPLP) or 10 years (non-EU) under the 2026 Organic Law.',
     creatorVibe: 'Europe’s primary nomad crossroads. Massive international tech diaspora, coastal surf hubs, weekly English-language founder meetups, and dedicated digital nomad villages in Madeira.',
     cafeWorkCulture: 'Widely Welcomed',
     powerAndBackupStability: 'Extremely Reliable (99.9%)',

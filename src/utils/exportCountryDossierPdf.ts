@@ -123,8 +123,10 @@ export function getStructuredVisaRows(c: Country) {
   const renewalCadence =
     c.id === 'panama'
       ? 'Permanent status; valid for life with biennial entry'
-      : c.id === 'portugal' || c.id === 'spain' || c.id === 'france' || c.id === 'greece' || c.id === 'italy'
-      ? 'Renewable every 2-3 years; eligible for Permanent Residency & EU Passport after 5 years'
+      : c.id === 'portugal'
+      ? 'Renewable every 2-3 years; 5 yrs for Permanent Residency; min. 7 yrs (EU/CPLP) to 10 yrs (Non-EU) for Citizenship (2026 Law)'
+      : c.id === 'spain' || c.id === 'france' || c.id === 'greece' || c.id === 'italy'
+      ? 'Renewable every 2-3 years; eligible for EU Long-Term Permanent Residency after 5 years'
       : c.id === 'costa-rica'
       ? 'Renewable every 2 years; eligible for Permanent Residency after 3 years'
       : c.id === 'thailand'

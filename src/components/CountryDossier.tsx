@@ -18,6 +18,7 @@ import { HavenMatcherPromoCard } from './HavenMatcherPromoCard';
 import { getFullCountryUrl } from '../utils/seo';
 import { trackAnalyticsEvent } from '../utils/analytics';
 import { getCountryNomadProfile } from '../data/countryNomadProfiles';
+import { getCountryDossierFreshness } from '../utils/dossierFreshness';
 import {
   ArrowLeft,
   Heart,
@@ -46,6 +47,7 @@ import {
   Coffee,
   ExternalLink,
   ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -97,6 +99,7 @@ export const CountryDossier: React.FC<CountryDossierProps> = ({ country }) => {
   } = useApp();
 
   const nomadProfile = getCountryNomadProfile(country);
+  const freshness = getCountryDossierFreshness(country.id, country.name);
 
   // Active section tab
   const [activeTab, setActiveTab] = useState<
@@ -393,6 +396,14 @@ export const CountryDossier: React.FC<CountryDossierProps> = ({ country }) => {
                     <span className="text-teal-800 font-bold">
                       English: {country.lifestyle.englishProficiency}
                     </span>
+                    <span aria-hidden="true">·</span>
+                    <span
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200/90 font-extrabold text-[11px] shadow-2xs"
+                      title={`Data last collected and verified on ${freshness.lastCollectedDate} (${freshness.auditCycle})`}
+                    >
+                      <Clock className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span>Last Updated: {freshness.lastCollectedDate}</span>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -595,6 +606,22 @@ export const CountryDossier: React.FC<CountryDossierProps> = ({ country }) => {
                   <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
                     {country.overview}
                   </p>
+
+                  {/* Latest 2026 Regulatory & Data Collection Callout */}
+                  <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-indigo-50/70 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div className="text-xs text-slate-700 leading-relaxed">
+                        <span className="font-extrabold text-emerald-950">
+                          Latest 2026 Regulatory &amp; Residency Audit ({freshness.lastCollectedDate}):{' '}
+                        </span>
+                        <span>{freshness.latestRegulatoryHighlight}</span>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-mono font-bold text-emerald-900 bg-white/90 px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0 self-start">
+                      Verified: {freshness.lastCollectedShort}
+                    </span>
+                  </div>
 
                   {/* Empirical Core Metrics Grid - 4-Color Luminous Cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-indigo-100/80">
@@ -1165,19 +1192,31 @@ export const CountryDossier: React.FC<CountryDossierProps> = ({ country }) => {
                   </div>
 
                   {/* Roadmap to PR / Stay Status */}
-                  <div className="my-6 p-4 rounded-2xl bg-gradient-to-r from-teal-50/90 via-indigo-50/60 to-amber-50/70 border border-teal-200/80 flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                      {currentPersona === 'nomad' ? <Laptop className="w-4 h-4" /> : <FileCheck className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <span className="text-xs font-extrabold text-indigo-950 block">
-                        {currentPersona === 'nomad' ? 'Remote Status & Stay Longevity' : 'Path to Permanent Residency & Citizenship'}
+                  <div className="my-6 p-4 rounded-2xl bg-gradient-to-r from-teal-50/90 via-indigo-50/60 to-amber-50/70 border border-teal-200/80 flex flex-col gap-3">
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div className="flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                          {currentPersona === 'nomad' ? <Laptop className="w-4 h-4" /> : <FileCheck className="w-4 h-4" />}
+                        </div>
+                        <div>
+                          <span className="text-xs font-extrabold text-indigo-950 block">
+                            {currentPersona === 'nomad' ? 'Remote Status & Stay Longevity' : 'Path to Permanent Residency & Citizenship'}
+                          </span>
+                          <p className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 leading-relaxed">
+                            {currentPersona === 'nomad'
+                              ? nomadProfile.remoteWorkVisaDetails
+                              : country.visa.pathwayToPR}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/90 border border-teal-200 text-[11px] font-bold text-teal-900 shrink-0">
+                        <Clock className="w-3 h-3 text-teal-600" />
+                        <span>Verified: {freshness.lastCollectedDate}</span>
                       </span>
-                      <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                        {currentPersona === 'nomad'
-                          ? nomadProfile.remoteWorkVisaDetails
-                          : country.visa.pathwayToPR}
-                      </p>
+                    </div>
+                    <div className="pt-2.5 border-t border-teal-200/60 text-xs text-slate-700 leading-relaxed">
+                      <strong className="text-indigo-950">2026 Statutory Audit Note:</strong>{' '}
+                      {freshness.latestRegulatoryHighlight}
                     </div>
                   </div>
 
@@ -1795,6 +1834,28 @@ export const CountryDossier: React.FC<CountryDossierProps> = ({ country }) => {
             )}
           </motion.div>
         </AnimatePresence>
+
+        {/* Authoritative Dossier Data Collection & Verification Timestamp Footer */}
+        <div className="mt-10 relative overflow-hidden bg-white rounded-2xl border border-indigo-200/80 p-5 shadow-2xs">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500" />
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-extrabold">
+                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Dossier Data Last Collected &amp; Updated: {freshness.lastCollectedDate}</span>
+                </span>
+                <span className="text-xs font-bold text-indigo-900 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-200/80">
+                  {freshness.auditCycle}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed pt-1">
+                <strong className="text-slate-900">Primary Statutory Sources:</strong> {freshness.primaryAuthority}.{' '}
+                {freshness.latestRegulatoryHighlight}
+              </p>
+            </div>
+          </div>
+        </div>
       </main>
 
       {/* Complete Country Dossier PDF Export & Preview Studio Modal */}

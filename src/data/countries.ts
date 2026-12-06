@@ -30,18 +30,18 @@ export const INITIAL_COUNTRIES: Country[] = [
     },
     visa: {
       retirementVisaName: 'D7 Passive Income Visa / D8 Digital Nomad',
-      minimumIncomeUSD: 920,
+      minimumIncomeUSD: 990,
       processingMonths: 3,
-      pathwayToPR: '5 years to Permanent Residency or EU Citizenship',
+      pathwayToPR: 'Min. 7 years (EU/CPLP) to 10 years (US/UK/Non-EU) for Citizenship under 2026 Law (5 years for Permanent Residency; clock starts on card issuance)',
       difficultyRating: 2,
       keyRequirements: [
-        'Proof of regular passive income (pension, dividends, rental income) exceeding €820/month',
-        'Portuguese bank account with minimum 1-year deposit buffer',
-        'Valid 12-month lease agreement or property deed',
+        'Proof of regular passive income (pension, dividends, rental income) meeting the 2026 minimum wage (~€870–€920/month; +50% for spouse)',
+        'Portuguese bank account (NIF required) with minimum 1-year deposit buffer (~€10,500–€12,000+)',
+        'Valid 12-month lease agreement registered on Portal das Finanças or property deed',
         'Clean FBI or home-country criminal background check with Apostille',
-        'Comprehensive private travel/health insurance'
+        'Comprehensive private travel/health insurance & A2 Portuguese proficiency for PR/citizenship'
       ],
-      taxStatus: 'NHR successor regime: 20% flat tax on qualifying professions; international pension treaties prevent double taxation.',
+      taxStatus: 'NHR 2.0 (IFICI+) regime: 20% flat tax on qualifying scientific/innovation roles; standard progressive rates with 75+ bilateral double-taxation treaties for retirees.',
       allowedToWork: true,
     },
     climate: {
@@ -83,8 +83,8 @@ export const INITIAL_COUNTRIES: Country[] = [
       { name: 'Cascais & Estoril', vibe: 'Refined oceanfront cosmopolitan elegance', monthlyCostUSD: 2400, highlight: '30 mins to Lisbon airport, world-class sailing and coastal promenade' },
       { name: 'Porto & Silver Coast', vibe: 'Historic architectural splendor and wine culture', monthlyCostUSD: 1750, highlight: 'Vibrant dining scene and cooler, verdant Atlantic breeze' },
     ],
-    pros: ['Top 5 safest countries globally', 'Widespread English spoken in key expat regions', 'Direct pathway to EU passport in 5 years', 'Remarkable 300+ annual sunny days'],
-    cons: ['Rental market in central Lisbon/Porto has risen', 'Bureaucracy at AIMA immigration offices can take patience', 'Winter coastal homes often lack central heating'],
+    pros: ['Top 5 safest countries globally', 'Widespread English spoken in key expat regions', 'Clear pathway to Permanent Residency (5 yrs) & EU Citizenship (min. 7–10 yrs under 2026 reform)', 'Remarkable 300+ annual sunny days'],
+    cons: ['2026 nationality law (Lei Orgânica n.º 1/2026) increased citizenship timeline from 5 yrs to min. 7 yrs (EU/CPLP) or 10 yrs (non-EU), counted from residence card issue date', 'Rental market in central Lisbon/Porto has risen', 'Bureaucracy at AIMA immigration offices can take patience'],
   },
   {
     id: 'spain',
@@ -506,12 +506,12 @@ export const INITIAL_COUNTRIES: Country[] = [
     },
     visa: {
       retirementVisaName: 'Financially Independent Person (FIP) Visa / Golden Visa',
-      minimumIncomeUSD: 2150,
+      minimumIncomeUSD: 3780,
       processingMonths: 3,
       pathwayToPR: '5 years for EU permanent residency; 7 years for citizenship',
       difficultyRating: 2,
       keyRequirements: [
-        'Proof of independent foreign income of at least €2,000/month (plus 20% for spouse)',
+        'Proof of independent foreign passive income of at least €3,500/month (+20% for spouse, +15% per child under Law 5038/2023), OR €250k–€800k Golden Visa property',
         'Deposit in a Greek bank account or official pension certification',
         'Greek private medical insurance covering hospital stays and specialist visits',
         'Clean criminal record from country of origin legalized with apostille',

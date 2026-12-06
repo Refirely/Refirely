@@ -2259,7 +2259,7 @@ export const ADDITIONAL_COUNTRIES: Country[] = [
       retirementVisaName: 'Finnish Remigration / Descent Permit, EU Right of Residence, or 90-Day Summer Cabin Stay',
       minimumIncomeUSD: 2400,
       processingMonths: 2,
-      pathwayToPR: '4 years to Permanent Residency (P-Permit) and 5 years to Finnish Dual Citizenship; immediate residency for former citizens or children/grandchildren of Finnish citizens',
+      pathwayToPR: '6 years to Permanent Residency (P-Permit; 4-yr fast track for €40k+ income or C1 language under 2026 reform) and 5–8 years to Finnish Dual Citizenship; immediate residency for Finnish descent',
       difficultyRating: 3,
       keyRequirements: [
         'Finnish Descent / Remigration Route: anyone with a parent or grandparent who was a native Finnish citizen qualifies for an automatic Residence Permit regardless of income!',
