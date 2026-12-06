@@ -364,12 +364,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const initialRoute = React.useMemo(() => parseUrlToRoute(countries), []);
   const [currentView, setCurrentView] = useState<AppView>(() => {
     try {
-      if (
-        typeof window !== 'undefined' &&
-        (window.location.search.includes('sharedPassport=') ||
-          window.location.search.includes('passportShare='))
-      ) {
-        return 'digital-passport';
+      if (typeof window !== 'undefined') {
+        const initParams = new URLSearchParams(window.location.search);
+        if (
+          initParams.has('p') ||
+          initParams.has('sharedPassport') ||
+          initParams.has('passportShare')
+        ) {
+          return 'digital-passport';
+        }
       }
       const explicitAuth = localStorage.getItem(`${LOCAL_STORAGE_KEY}_explicit_auth_v2`);
       const savedUserId = localStorage.getItem(`${LOCAL_STORAGE_KEY}_current_user_id`);
@@ -445,13 +448,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (window.location.search.includes('signup=success')) {
       return;
     }
-    // Preserve deep-linked Digital Passport shared preview parameters (?sharedPassport=... or ?passportShare=...)
-    if (
-      currentView === 'digital-passport' &&
-      (window.location.search.includes('sharedPassport=') ||
-        window.location.search.includes('passportShare='))
-    ) {
-      return;
+    // Preserve deep-linked Digital Passport shared preview parameters (?p=..., ?sharedPassport=... or ?passportShare=...)
+    if (currentView === 'digital-passport') {
+      const currParams = new URLSearchParams(window.location.search);
+      if (
+        currParams.has('p') ||
+        currParams.has('sharedPassport') ||
+        currParams.has('passportShare')
+      ) {
+        return;
+      }
     }
     // Preserve deep-linked Visa Check route parameters (e.g. /visa-check/in-to-pt or /visa-check?from=IN&to=PT)
     if (
@@ -783,12 +789,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cachedLocalAccProfile?.freedomMapQuiz
     );
 
+    const resolvedDigitalPassport =
+      primary.digitalPassport ||
+      secondary.digitalPassport ||
+      cachedLocalAccProfile?.digitalPassport;
+
     return {
       ...DEFAULT_ACCOUNTS[0].profile,
       ...cachedLocalAccProfile,
       ...secondary,
       ...primary,
       ...(resolvedFreedomMapQuiz ? { freedomMapQuiz: resolvedFreedomMapQuiz } : {}),
+      ...(resolvedDigitalPassport ? { digitalPassport: resolvedDigitalPassport } : {}),
       id: resolvedId,
       name:
         (customSavedName && !isGuestPlaceholder(customSavedName) ? customSavedName.trim() : '') ||
@@ -1173,7 +1185,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
           snapshot.forEach((docSnap) => {
             const data = docSnap.data() as any;
-            if (!data || !data.id || data.id === 'guest' || currentDeleted.has(data.id)) {
+            if (
+              !data ||
+              !data.id ||
+              data.id === 'guest' ||
+              String(data.id).startsWith('usr-p-') ||
+              currentDeleted.has(data.id)
+            ) {
               return;
             }
             if (
@@ -2977,7 +2995,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const topSavedSnap = await getDocs(collection(db, 'savedAccounts'));
             topSavedSnap.forEach(d => {
               const data = d.data() as any;
-              if (data && data.id && data.id !== 'guest' && data.profile) {
+              if (
+                data &&
+                data.id &&
+                data.id !== 'guest' &&
+                !String(data.id).startsWith('usr-p-') &&
+                data.profile
+              ) {
                 if (currentDeletedUserIds.has(data.id)) {
                   return;
                 }

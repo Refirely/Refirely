@@ -98,8 +98,8 @@ export function parseUrlToRoute(countries: Country[]): { view: AppView; countryI
     );
   };
 
-  // 0. Check ?sharedPassport=<token> or ?passportShare=<token>
-  if (params.has('sharedPassport') || params.has('passportShare')) {
+  // 0. Check ?p=<slug>, ?sharedPassport=<token> or ?passportShare=<token>
+  if (params.has('p') || params.has('sharedPassport') || params.has('passportShare')) {
     return { view: 'digital-passport' };
   }
 

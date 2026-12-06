@@ -30,6 +30,8 @@ import {
   VolumeX,
   Lock,
 } from 'lucide-react';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { useApp } from '../context/AppContext';
 import {
   DigitalPassportData,
@@ -55,8 +57,10 @@ import {
   exportDigitalPassportPdf,
   generateMrzLines,
   getDefaultPortForCountry,
+  getPassportShareSlug,
   getPassportSpecForNationality,
   preloadPassportFlagImages,
+  redactDigitalPassportForPrivacy,
   renderPassportSocialSlideCanvas,
   resolveCoverTheme,
   schedulePassportStampAudioEffects,
@@ -235,51 +239,176 @@ const NationalCrestSvg: React.FC<{
 export const DigitalPassportStudio: React.FC<DigitalPassportStudioProps> = ({
   embeddedInDashboard = false,
 }) => {
-  const { userProfile, updateUserProfile, journalEntries, countries } = useApp();
+  const { userProfile, updateUserProfile, journalEntries, countries, registeredAccounts } =
+    useApp();
 
   const [ownerPassport, setOwnerPassport] = useState<DigitalPassportData>(() =>
     buildInitialDigitalPassportFromProfile(userProfile, journalEntries, countries)
   );
 
-  // Detect if the page was opened via a shared Digital Passport Preview link (?sharedPassport=...)
-  const initialSharedPassport = useMemo(() => {
-    if (typeof window === 'undefined' || embeddedInDashboard) return null;
+  // Helper to resolve a shared passport by short slug (?p=<slug>) from local state or registeredAccounts
+  const findLocalPassportBySlug = (slug: string): DigitalPassportData | null => {
+    const clean = slug.trim().toLowerCase();
+    if (!clean) return null;
+    if (getPassportShareSlug(ownerPassport) === clean) {
+      return redactDigitalPassportForPrivacy(ownerPassport);
+    }
+    for (const acc of registeredAccounts || []) {
+      const accPassport = acc.profile?.digitalPassport;
+      if (accPassport) {
+        const accSlug = getPassportShareSlug(accPassport);
+        const nameSlug = (acc.name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        if (
+          accSlug === clean ||
+          nameSlug === clean ||
+          acc.id.toLowerCase() === clean ||
+          (acc.username || '').toLowerCase() === clean
+        ) {
+          return redactDigitalPassportForPrivacy(accPassport);
+        }
+      }
+    }
+    return null;
+  };
+
+  // Detect if the page was opened via a shared Digital Passport Preview link (?p=<slug> or ?sharedPassport=<token>)
+  const initialSharedInfo = useMemo(() => {
+    if (typeof window === 'undefined' || embeddedInDashboard) {
+      return { isShared: false, slug: null as string | null, data: null as DigitalPassportData | null };
+    }
     const params = new URLSearchParams(window.location.search);
+    const shortSlug = params.get('p')?.trim().toLowerCase() || null;
+    if (shortSlug) {
+      return {
+        isShared: true,
+        slug: shortSlug,
+        data: findLocalPassportBySlug(shortSlug) || redactDigitalPassportForPrivacy(ownerPassport),
+      };
+    }
     const token = params.get('sharedPassport') || params.get('passportShare');
-    return token ? decodeSharedPassportPayload(token) : null;
+    const decoded = token ? decodeSharedPassportPayload(token) : null;
+    return {
+      isShared: Boolean(decoded),
+      slug: null,
+      data: decoded,
+    };
   }, [embeddedInDashboard]);
 
+  const [sharedSlugParam, setSharedSlugParam] = useState<string | null>(initialSharedInfo.slug);
   const [sharedPassportViewData, setSharedPassportViewData] =
-    useState<DigitalPassportData | null>(initialSharedPassport);
+    useState<DigitalPassportData | null>(initialSharedInfo.data);
   const [isSharedPreviewMode, setIsSharedPreviewMode] = useState<boolean>(
-    Boolean(initialSharedPassport)
+    initialSharedInfo.isShared
   );
   const [isExternalSharedVisitor, setIsExternalSharedVisitor] = useState<boolean>(
-    Boolean(initialSharedPassport)
+    initialSharedInfo.isShared
   );
   const [isShareLinkModalOpen, setIsShareLinkModalOpen] = useState<boolean>(false);
   const [isHorizontalBookletForced, setIsHorizontalBookletForced] = useState<boolean>(true);
   const [isAutoTourPlaying, setIsAutoTourPlaying] = useState<boolean>(false);
+
+  // Sync a privacy-redacted passport snapshot to Firestore (/savedAccounts/usr-p-<slug>) so clean https://refirely.com/digital-passport?p=<slug> links load on any device
+  const syncRedactedPassportToCloud = (passportToSync: DigitalPassportData) => {
+    try {
+      const slug = getPassportShareSlug(passportToSync);
+      const docId = `usr-p-${slug}`;
+      const redacted = redactDigitalPassportForPrivacy(passportToSync);
+      const holderName =
+        `${passportToSync.holderGivenNames} ${passportToSync.holderSurname}`.trim().slice(0, 100) ||
+        'Traveler';
+      setDoc(
+        doc(db, 'savedAccounts', docId),
+        {
+          id: docId,
+          name: holderName,
+          username: slug.slice(0, 64),
+          profile: {
+            id: docId,
+            name: holderName,
+            digitalPassport: JSON.parse(JSON.stringify(redacted)),
+          },
+        },
+        { merge: true }
+      ).catch(() => {});
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!isSharedPreviewMode && ownerPassport) {
+      syncRedactedPassportToCloud(ownerPassport);
+    }
+  }, [
+    isSharedPreviewMode,
+    ownerPassport.nationality,
+    ownerPassport.passportType,
+    ownerPassport.coverThemeOverride,
+    ownerPassport.holderGivenNames,
+    ownerPassport.holderSurname,
+    ownerPassport.visas.length,
+    ownerPassport.stamps.length,
+    ownerPassport.updatedAt,
+  ]);
+
+  // When viewing a ?p=<slug> shared link, resolve the privacy-redacted passport from Firestore /savedAccounts/usr-p-<slug> or registeredAccounts
+  useEffect(() => {
+    if (!isSharedPreviewMode || !sharedSlugParam) return;
+    const localMatch = findLocalPassportBySlug(sharedSlugParam);
+    if (localMatch) {
+      setSharedPassportViewData(localMatch);
+    }
+    let active = true;
+    const docId = `usr-p-${sharedSlugParam}`;
+    getDoc(doc(db, 'savedAccounts', docId))
+      .then(snap => {
+        if (!active || !snap.exists()) return;
+        const data = snap.data() as { profile?: { digitalPassport?: DigitalPassportData } };
+        if (data?.profile?.digitalPassport) {
+          setSharedPassportViewData(
+            redactDigitalPassportForPrivacy(data.profile.digitalPassport)
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isSharedPreviewMode, sharedSlugParam, registeredAccounts]);
 
   // Listen for browser popstate changes when entering/exiting shared passport links
   useEffect(() => {
     if (typeof window === 'undefined' || embeddedInDashboard) return;
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
+      const shortSlug = params.get('p')?.trim().toLowerCase() || null;
+      if (shortSlug) {
+        setSharedSlugParam(shortSlug);
+        setSharedPassportViewData(
+          findLocalPassportBySlug(shortSlug) || redactDigitalPassportForPrivacy(ownerPassport)
+        );
+        setIsSharedPreviewMode(true);
+        setIsExternalSharedVisitor(true);
+        return;
+      }
       const token = params.get('sharedPassport') || params.get('passportShare');
       const decoded = token ? decodeSharedPassportPayload(token) : null;
       if (decoded) {
+        setSharedSlugParam(null);
         setSharedPassportViewData(decoded);
         setIsSharedPreviewMode(true);
         setIsExternalSharedVisitor(true);
       } else {
+        setSharedSlugParam(null);
         setIsSharedPreviewMode(false);
         setIsExternalSharedVisitor(false);
       }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [embeddedInDashboard]);
+  }, [embeddedInDashboard, ownerPassport]);
 
   useEffect(() => {
     if (userProfile.digitalPassport) {
@@ -299,6 +428,7 @@ export const DigitalPassportStudio: React.FC<DigitalPassportStudioProps> = ({
     };
     setOwnerPassport(stamped);
     updateUserProfile({ digitalPassport: stamped });
+    syncRedactedPassportToCloud(stamped);
   };
 
   // Active Booklet Spread Index:
@@ -1133,19 +1263,16 @@ export const DigitalPassportStudio: React.FC<DigitalPassportStudioProps> = ({
   };
 
   const handleEnterSharedHorizontalPreview = () => {
-    const liveUrl = buildSharedPassportPreviewUrl(ownerPassport);
+    const slug = getPassportShareSlug(ownerPassport);
+    syncRedactedPassportToCloud(ownerPassport);
+    setSharedSlugParam(slug);
+    setSharedPassportViewData(redactDigitalPassportForPrivacy(ownerPassport));
     try {
-      const parsedUrl = new URL(liveUrl);
-      const token = parsedUrl.searchParams.get('sharedPassport') || '';
-      const decoded = decodeSharedPassportPayload(token);
-      if (decoded) {
-        setSharedPassportViewData(decoded);
-      }
       if (typeof window !== 'undefined') {
         window.history.pushState(
           { view: 'digital-passport' },
           '',
-          `${parsedUrl.pathname}${parsedUrl.search}`
+          `/digital-passport?p=${encodeURIComponent(slug)}`
         );
       }
     } catch {}
@@ -1161,11 +1288,13 @@ export const DigitalPassportStudio: React.FC<DigitalPassportStudioProps> = ({
 
   const handleExitSharedHorizontalPreview = () => {
     setIsAutoTourPlaying(false);
+    setSharedSlugParam(null);
     setIsSharedPreviewMode(false);
     setIsExternalSharedVisitor(false);
     if (typeof window !== 'undefined') {
       try {
         const url = new URL(window.location.href);
+        url.searchParams.delete('p');
         url.searchParams.delete('sharedPassport');
         url.searchParams.delete('passportShare');
         url.searchParams.delete('mode');

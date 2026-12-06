@@ -5086,15 +5086,43 @@ export function decodeSharedPassportPayload(token: string): DigitalPassportData 
 }
 
 /**
- * Builds the full shareable URL that opens the Digital Passport directly in
- * Horizontal Open-Booklet Mode with Privacy Mode locked (personal details blurred).
+ * Redacts personal identifiers (Passport Number, Date of Birth, Place of Birth,
+ * and Visa Control Numbers) from a DigitalPassportData object for safe Privacy Mode sharing.
+ */
+export function redactDigitalPassportForPrivacy(
+  passport: DigitalPassportData
+): DigitalPassportData {
+  return {
+    ...passport,
+    passportNumber: 'P84••••92',
+    dateOfBirth: '19••-••-••',
+    placeOfBirth: 'PRIVATE • REDACTED',
+    visas: (passport.visas || []).map(v => ({
+      ...v,
+      controlNumber: 'VN-••••••••',
+    })),
+  };
+}
+
+/**
+ * Generates a clean, URL-safe short slug for a passport holder (e.g., "ganeshreddy-indireddy").
+ */
+export function getPassportShareSlug(passport: DigitalPassportData): string {
+  const raw = `${passport.holderGivenNames || ''}-${passport.holderSurname || ''}`
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return (raw || 'traveler-passport').slice(0, 48);
+}
+
+/**
+ * Builds the official Refirely.com shareable URL that opens the Digital Passport
+ * directly in Horizontal Open-Booklet Mode with Privacy Mode locked (personal details blurred).
  */
 export function buildSharedPassportPreviewUrl(passport: DigitalPassportData): string {
-  const token = encodeSharedPassportPayload(passport);
-  const origin =
-    typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://refirely.com';
-  return `${origin}/digital-passport?sharedPassport=${encodeURIComponent(token)}&mode=horizontal&privacy=1`;
+  const slug = getPassportShareSlug(passport);
+  return `https://refirely.com/digital-passport?p=${encodeURIComponent(slug)}`;
 }
+
 
